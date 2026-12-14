@@ -167,7 +167,8 @@ function when(time: number) {
   min-height: 0;
   overflow: auto;
   background:
-    radial-gradient(ellipse at 85% 0%, #16334c66, transparent 55%), #0d1420;
+    radial-gradient(ellipse at 85% 0%, var(--dashboard-glow), transparent 55%),
+    var(--background);
   padding: 48px 56px 28px;
 }
 .dashboard-content {
@@ -188,7 +189,7 @@ h1 {
   margin: 12px 0;
 }
 p {
-  color: #8b9caf;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.7;
 }
@@ -196,7 +197,7 @@ p {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8b9caf;
+  color: var(--muted);
   font-size: 11px;
   white-space: nowrap;
 }
@@ -209,14 +210,14 @@ p {
 .dashboard-action {
   padding: 24px;
   text-align: left;
-  background: #172334;
-  border: 1px solid #304159;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   gap: 18px;
 }
 .dashboard-action:hover {
-  border-color: #76c7ff;
-  background: #1b2d42;
+  border-color: var(--accent);
+  background: var(--surface-hover);
 }
 .dashboard-action > span:nth-child(2) {
   flex: 1;
@@ -224,7 +225,7 @@ p {
 .dashboard-action strong {
   display: block;
   font-size: 16px;
-  color: #e9f1f9;
+  color: var(--heading);
   margin-bottom: 7px;
 }
 .dashboard-action small {
@@ -236,26 +237,26 @@ p {
   place-items: center;
   width: 48px;
   height: 48px;
-  background: #253c54;
-  color: #a9dcff;
+  background: var(--surface-raised);
+  color: var(--accent-text);
   border-radius: 12px;
 }
 .create-action {
-  background: #173049;
-  border-color: #3c6485;
+  background: var(--accent-tint);
+  border-color: var(--dashboard-tile-border);
 }
 .create-action .dashboard-action-icon {
-  background: #76c7ff;
-  color: #0d1420;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 .dashboard-resume {
   width: 100%;
   padding: 15px 18px;
   justify-content: flex-start;
-  border: 1px solid #3f3940;
-  background: #28212a;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-background);
   margin-bottom: 28px;
-  color: #edb975;
+  color: var(--warning-text);
 }
 .dashboard-resume > span {
   flex: 1;
@@ -274,7 +275,7 @@ p {
   font-size: 17px;
 }
 .recent-heading > span {
-  color: #718299;
+  color: var(--muted);
   font-size: 11px;
 }
 .recent-grid {
@@ -285,13 +286,13 @@ p {
 .recent-card {
   position: relative;
   min-width: 0;
-  background: #152131;
-  border: 1px solid #2a394d;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 12px;
   overflow: hidden;
 }
 .recent-card:hover {
-  border-color: #527a9d;
+  border-color: var(--dashboard-tile-border);
 }
 .recent-open {
   display: block;
@@ -308,7 +309,7 @@ p {
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #080d15;
+  background: var(--inset);
   overflow: hidden;
 }
 .recent-image img {
@@ -320,8 +321,8 @@ p {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  background: #0b1423db;
-  color: #b6c8d8;
+  background: var(--thumbnail-overlay);
+  color: var(--thumbnail-text);
   border-radius: 4px;
   padding: 4px 6px;
   font-size: 10px;
@@ -332,14 +333,14 @@ p {
 .recent-info strong {
   display: block;
   font-size: 14px;
-  color: #e1eaf4;
+  color: var(--heading);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .recent-info > span {
   display: block;
-  color: #92a5ba;
+  color: var(--muted);
   font-size: 11px;
   margin: 6px 0 12px;
   overflow: hidden;
@@ -348,14 +349,14 @@ p {
 }
 .recent-info small {
   font-size: 10px;
-  color: #73869b;
+  color: var(--muted);
 }
 .recent-remove {
   position: absolute;
   top: 9px;
   right: 9px;
-  background: #0b1423df;
-  border: 1px solid #3b4c61;
+  background: var(--thumbnail-overlay);
+  border: 1px solid var(--control-border);
   padding: 5px;
 }
 .recent-placeholder {
@@ -363,7 +364,7 @@ p {
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  color: #58728e;
+  color: var(--muted);
 }
 .dashboard-empty {
   display: flex;
@@ -371,12 +372,12 @@ p {
   align-items: center;
   text-align: center;
   padding: 55px 24px;
-  border: 1px dashed #304159;
+  border: 1px dashed var(--border);
   border-radius: 12px;
-  background: #111c2b77;
+  background: var(--surface);
 }
 .empty-screens {
-  color: #57728c;
+  color: var(--muted);
   margin-bottom: 20px;
 }
 .dashboard-empty h3 {
@@ -391,7 +392,7 @@ p {
 .dashboard-footnote {
   font-size: 11px;
   margin-top: 24px;
-  color: #63758b;
+  color: var(--muted);
 }
 @media (max-width: 1200px) {
   .start-dashboard {

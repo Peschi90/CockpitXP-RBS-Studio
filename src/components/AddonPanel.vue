@@ -390,13 +390,13 @@ function removeEngine(e: AddonEngine) {
 </template>
 <style scoped>
 .addon-panel {
-  border-top: 1px solid #455163;
+  border-top: 1px solid var(--border);
   padding-top: 10px;
   margin: 12px 0;
 }
 .addon-panel summary {
   cursor: pointer;
-  color: #76c7ff;
+  color: var(--accent);
   margin: 8px 0;
 }
 .controls {
@@ -428,7 +428,7 @@ function removeEngine(e: AddonEngine) {
   max-height: 150px;
   overflow: auto;
   white-space: pre-wrap;
-  background: #10151b;
+  background: var(--inset);
   padding: 10px;
 }
 .addon-panel textarea {

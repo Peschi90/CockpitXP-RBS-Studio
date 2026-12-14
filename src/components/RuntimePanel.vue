@@ -227,13 +227,13 @@ onUnmounted(stop);
 <style scoped>
 .runtime-panel {
   padding: 10px 18px;
-  border-top: 1px solid #35404c;
+  border-top: 1px solid var(--border);
   max-height: 280px;
   overflow: auto;
 }
 .runtime-panel summary {
   cursor: pointer;
-  color: #76c7ff;
+  color: var(--accent);
 }
 .runtime-controls {
   display: flex;
@@ -255,6 +255,6 @@ onUnmounted(stop);
   max-width: 240px;
 }
 .runtime-controls button {
-  border-color: #455163;
+  border-color: var(--border);
 }
 </style>

@@ -9,6 +9,7 @@ import {
   watch,
 } from "vue";
 import { isTauri, invoke } from "@tauri-apps/api/core";
+import { getCurrentWindow, type Theme } from "@tauri-apps/api/window";
 import { systemPalette } from "./core/xml";
 import {
   FolderOpen,
@@ -58,10 +59,13 @@ import TemplatePicker from "./components/TemplatePicker.vue";
 import { templates, type TemplateKind } from "./core/templates";
 import RbsCanvas from "./components/RbsCanvas.vue";
 import DriverWizard from "./components/DriverWizard.vue";
+import ElementPreview from "./components/ElementPreview.vue";
+import LibraryPreview from "./components/LibraryPreview.vue";
 import Inspector from "./components/Inspector.vue";
 import RuntimePanel from "./components/RuntimePanel.vue";
 import { useEditor } from "./core/editor";
 import { catalog, label } from "./core/catalog";
+import { recentKey } from "./core/recent-documents";
 import {
   geometry,
   shapeTags,
@@ -83,6 +87,68 @@ import {
 const e = reactive(useEditor()),
   canvas = ref<InstanceType<typeof RbsCanvas>>();
 const dashboard = ref(true);
+type ThemePreference = "system" | "light" | "dark";
+const themeKey = "rbs-studio-theme";
+function savedTheme(): ThemePreference {
+  try {
+    const value = localStorage.getItem(themeKey);
+    if (value === "light" || value === "dark") return value;
+  } catch {
+    // The system setting also works when storage is unavailable.
+  }
+  return "system";
+}
+const theme = ref<ThemePreference>(savedTheme());
+const nativeWindow = isTauri() ? getCurrentWindow() : undefined;
+
+function applySystemTheme(value: Theme | null) {
+  if (theme.value === "system") {
+    document.documentElement.dataset.theme = value ?? "system";
+  }
+}
+
+const nativeThemeListener = nativeWindow
+  ?.onThemeChanged(({ payload }) => applySystemTheme(payload))
+  .catch((error) => {
+    console.warn(
+      "Änderungen des Systemdesigns konnten nicht abonniert werden:",
+      error,
+    );
+  });
+onUnmounted(() => {
+  void nativeThemeListener?.then((unlisten) => unlisten?.());
+});
+
+watch(
+  theme,
+  async (value, previous, onCleanup) => {
+    document.documentElement.dataset.theme = value;
+    if (previous !== undefined) {
+      try {
+        localStorage.setItem(themeKey, value);
+      } catch {
+        // Keep the selection for the current session.
+      }
+    }
+    if (!nativeWindow) return;
+
+    let current = true;
+    onCleanup(() => {
+      current = false;
+    });
+    try {
+      await nativeWindow.setTheme(value === "system" ? null : value);
+      if (value === "system" && current) {
+        // WebView2 may report a different system scheme before its first native theme event.
+        const nativeTheme = await nativeWindow.theme();
+        if (current) applySystemTheme(nativeTheme);
+      }
+    } catch (error) {
+      console.warn("Fensterdesign konnte nicht gesetzt werden:", error);
+    }
+  },
+  { immediate: true, flush: "sync" },
+);
 const driverWizardOpen = ref(false);
 function applyDriverLayout(source: string) {
   if (e.busy) return;
@@ -157,6 +223,21 @@ const filteredLibrary = computed(() =>
   e.library.filter((n) =>
     n.name.toLowerCase().includes(search.value.toLowerCase()),
   ),
+);
+const libraryPreviewPath = ref("");
+const libraryPreviewEntry = computed(
+  () =>
+    filteredLibrary.value.find(
+      (entry) => entry.path === libraryPreviewPath.value,
+    ) ?? filteredLibrary.value[0],
+);
+const libraryThumbnails = computed(
+  () =>
+    new Map(
+      e.recentDocuments
+        .filter((entry) => entry.native && entry.thumbnail)
+        .map((entry) => [entry.key, entry.thumbnail]),
+    ),
 );
 const groups = computed(() =>
   categories
@@ -450,6 +531,14 @@ onUnmounted(() => {
         }}</small>
       </div>
       <div class="top-actions">
+        <label class="theme-picker">
+          <span>Design</span>
+          <select v-model="theme">
+            <option value="system">System</option>
+            <option value="light">Hell</option>
+            <option value="dark">Dunkel</option>
+          </select>
+        </label>
         <button
           title="Neuer Rennbildschirm"
           :disabled="e.busy"
@@ -617,20 +706,24 @@ onUnmounted(() => {
         <nav class="panel-tabs">
           <button
             :class="{ active: tab === 'layers' }"
+            :aria-pressed="tab === 'layers'"
             @click="switchTab('layers')"
           >
             <Layers :size="16" /> Ebenen</button
           ><button
             :class="{ active: tab === 'elements' }"
+            :aria-pressed="tab === 'elements'"
             @click="switchTab('elements')"
           >
             <Shapes :size="16" /> Elemente</button
           ><button
             :class="{ active: tab === 'library' }"
+            :aria-pressed="tab === 'library'"
             title="Lokale RBS-Bibliothek"
+            aria-label="Rennbildschirme"
             @click="switchTab('library')"
           >
-            <Library :size="16" />
+            <Library :size="16" /> RBS
           </button>
         </nav>
         <div class="search-field">
@@ -649,6 +742,12 @@ onUnmounted(() => {
           <span>RENNBILDSCHIRM</span
           ><span>{{ e.doc.elements.length }} Elemente</span>
         </div>
+        <LibraryPreview
+          v-if="
+            tab === 'library' && !dashboard && !preview && libraryPreviewEntry
+          "
+          :entry="libraryPreviewEntry"
+        />
         <div class="left-scroll">
           <template v-if="tab === 'layers'">
             <button
@@ -662,16 +761,8 @@ onUnmounted(() => {
               :title="`${node.tag} · ${node.attrs.addonvariablename || node.attrs.text || node.text.trim()}`"
               @click="select(node.id, $event)"
             >
-              <span class="layer-type">{{
-                shapeTags.has(node.tag)
-                  ? "□"
-                  : node.tag === "text"
-                    ? "T"
-                    : node.tag === "bitmap"
-                      ? "▧"
-                      : "ƒ"
-              }}</span
-              ><span class="layer-text"
+              <ElementPreview :tag="node.tag" class="layer-type" compact /><span
+                class="layer-text"
                 ><strong>{{
                   node.attrs.addonvariablename ||
                   (node.tag === "text" ? node.attrs.text : label(node.tag))
@@ -717,14 +808,9 @@ onUnmounted(() => {
                   :aria-label="item[1]"
                   @click="e.add(item[0])"
                 >
-                  <span>{{
-                    item[0] === "text"
-                      ? "T"
-                      : shapeTags.has(item[0])
-                        ? "□"
-                        : "ƒ"
-                  }}</span
-                  >{{ item[1] }}<Plus :size="12" />
+                  <ElementPreview :tag="item[0]" />
+                  <span class="catalog-name">{{ item[1] }}</span>
+                  <Plus :size="11" class="catalog-add" aria-hidden="true" />
                 </button>
               </div></section
           ></template>
@@ -746,9 +832,22 @@ onUnmounted(() => {
               v-for="entry in filteredLibrary"
               :key="entry.path"
               class="library-entry"
+              :class="{
+                'showing-preview': entry.path === libraryPreviewEntry?.path,
+              }"
+              @pointerenter="libraryPreviewPath = entry.path"
+              @focus="libraryPreviewPath = entry.path"
               @click="e.open(entry.path)"
             >
-              <FileCode2 :size="18" /><span
+              <span class="library-entry-picture" aria-hidden="true">
+                <img
+                  v-if="libraryThumbnails.has(recentKey(entry.path, true))"
+                  :src="libraryThumbnails.get(recentKey(entry.path, true))"
+                  alt=""
+                  loading="lazy"
+                />
+                <Monitor v-else :size="16" /> </span
+              ><span class="library-entry-name"
                 ><strong>{{ entry.name }}</strong
                 ><small>{{ entry.category }}</small></span
               ><ChevronRight :size="13" />
@@ -951,7 +1050,7 @@ onUnmounted(() => {
             <div>
               <span
                 class="driver-id"
-                :style="{ color: slotColors[driver.id - 1] }"
+                :style="{ '--driver-color': slotColors[driver.id - 1] }"
                 >{{ String(driver.id).padStart(2, "0") }}</span
               ><input
                 v-model="driver.name"

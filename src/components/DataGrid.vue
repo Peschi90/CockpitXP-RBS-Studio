@@ -40,6 +40,7 @@ function csv() {
     ><div
       xmlns="http://www.w3.org/1999/xhtml"
       style="
+        color-scheme: dark;
         background: #18212b;
         height: 100%;
         overflow: auto;

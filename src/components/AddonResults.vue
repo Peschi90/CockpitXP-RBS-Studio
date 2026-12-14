@@ -127,11 +127,11 @@ function csv(t: VirtualTable) {
             role="img"
             aria-label="Rundenzeiten-Diagramm"
           >
-            <path d="M45 25V225H550" fill="none" stroke="#a7b1bf" />
-            <text x="48" y="20" fill="#dfe7f2">
+            <path d="M45 25V225H550" fill="none" stroke="var(--text-secondary)" />
+            <text x="48" y="20" fill="var(--text)">
               {{ chart(c).maxY.toFixed(2) }} s
             </text>
-            <text x="470" y="250" fill="#dfe7f2">
+            <text x="470" y="250" fill="var(--text)">
               {{ chart(c).maxX }} Runden
             </text>
             <g v-for="series in chart(c).series" :key="series.title">
@@ -217,16 +217,16 @@ function csv(t: VirtualTable) {
   max-width: 95vw;
   max-height: 86vh;
   overflow: auto;
-  box-shadow: 0 24px 90px #000b;
+  box-shadow: 0 24px 90px var(--dialog-shadow);
   margin: 12px 0;
-  border: 1px solid #56677d;
+  border: 1px solid var(--control-border);
   border-radius: 8px;
-  background: #131d2b;
+  background: var(--panel);
   font:
     13px Inter,
     Segoe UI,
     sans-serif;
-  color: #e6edf5;
+  color: var(--text);
 }
 header {
   position: sticky;
@@ -236,19 +236,19 @@ header {
   align-items: center;
   gap: 16px;
   padding: 10px;
-  background: #253449;
+  background: var(--toolbar);
 }
 header button {
-  background: #354c69;
-  color: #fff;
+  background: var(--addon-control);
+  color: var(--addon-control-text);
   padding: 6px;
-  border: 1px solid #7791ae;
+  border: 1px solid var(--control-border);
   border-radius: 4px;
   cursor: pointer;
 }
 header span {
   flex: 1;
-  color: #a7b1bf;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 .form-viewport {
@@ -265,19 +265,19 @@ header span {
   white-space: pre-wrap;
 }
 .form > span {
-  color: #e6edf5;
+  color: var(--text);
 }
 .form > button {
-  color: #edf4ff;
-  background: #354c69;
-  border: 1px solid #7791ae;
+  color: var(--addon-control-text);
+  background: var(--addon-control);
+  border: 1px solid var(--control-border);
 }
 .table-scroll {
   overflow: auto;
   max-height: 300px;
 }
 td {
-  border: 1px solid #46576c;
+  border: 1px solid var(--control-border);
   padding: 5px 10px;
   white-space: nowrap;
 }
@@ -295,7 +295,7 @@ pre {
   max-height: 200px;
   overflow: auto;
   white-space: pre-wrap;
-  background: #111820;
+  background: var(--inset);
   padding: 8px;
 }
 .outputs,
@@ -310,6 +310,6 @@ figure {
 svg {
   max-width: 800px;
   width: 100%;
-  background: #0c131d;
+  background: var(--inset);
 }
 </style>

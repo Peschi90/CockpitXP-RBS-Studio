@@ -15,6 +15,8 @@ use std::{
 };
 const DEFAULT_LIBRARY: &str = r"C:\ProgramData\Cockpit-V2\RennBildschirm";
 const MAX_XML: u64 = 12_000_000;
+const MAX_ASSETS: u64 = 150_000_000;
+const MAX_PREVIEW_ASSETS: u64 = 8_000_000;
 
 fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
@@ -203,11 +205,15 @@ fn image_path(parent: &Path, name: &str) -> Option<PathBuf> {
     }
     None
 }
-fn assets_for(path: &Path, source: &str) -> (BTreeMap<String, String>, Vec<String>) {
+fn assets_for(
+    path: &Path,
+    refs: Vec<String>,
+    budget: u64,
+) -> (BTreeMap<String, String>, Vec<String>) {
     let mut assets = BTreeMap::new();
     let mut warnings = Vec::new();
     let mut total = 0;
-    for name in validate(source).unwrap_or_default() {
+    for name in refs {
         if let Some(p) = image_path(path.parent().unwrap_or(Path::new(".")), &name) {
             let ext = p
                 .extension()
@@ -226,7 +232,7 @@ fn assets_for(path: &Path, source: &str) -> (BTreeMap<String, String>, Vec<Strin
                 }
             };
             let size = fs::metadata(&p).map(|m| m.len()).unwrap_or(u64::MAX);
-            if size > 25_000_000 || total + size > 150_000_000 {
+            if size > 25_000_000 || total + size > budget {
                 warnings.push(format!("Bild zu groß für Vorschau: {name}"));
                 continue;
             }
@@ -246,8 +252,8 @@ fn assets_for(path: &Path, source: &str) -> (BTreeMap<String, String>, Vec<Strin
 fn open_file(path: &Path) -> Result<Opened, String> {
     let bytes = read_bytes(path)?;
     let (source, encoding) = decode(&bytes)?;
-    validate(&source)?;
-    let (assets, warnings) = assets_for(path, &source);
+    let refs = validate(&source)?;
+    let (assets, warnings) = assets_for(path, refs, MAX_ASSETS);
     Ok(Opened {
         path: path.to_string_lossy().into(),
         source,
@@ -273,6 +279,14 @@ async fn open_document(path: Option<String>) -> Result<Option<Opened>, String> {
         }
     };
     open_file(&path).map(Some)
+}
+#[tauri::command]
+async fn preview_document(path: String) -> Result<(String, BTreeMap<String, String>), String> {
+    let path = Path::new(&path);
+    let (source, _) = decode(&read_bytes(path)?)?;
+    let refs = validate(&source)?;
+    let (assets, _) = assets_for(path, refs, MAX_PREVIEW_ASSETS);
+    Ok((source, assets))
 }
 #[tauri::command]
 async fn choose_save_path(suggested: String) -> Option<String> {
@@ -526,7 +540,11 @@ async fn import_image(document_path: Option<String>) -> Result<Option<String>, S
 }
 #[tauri::command]
 async fn load_assets(path: String, source: String) -> (BTreeMap<String, String>, Vec<String>) {
-    assets_for(Path::new(&path), &source)
+    assets_for(
+        Path::new(&path),
+        validate(&source).unwrap_or_default(),
+        MAX_ASSETS,
+    )
 }
 #[tauri::command]
 async fn confirm_discard() -> bool {
@@ -554,6 +572,7 @@ fn main() {
             integrations::cockpit_snapshot,
             text_metrics::measure_rbs_text,
             open_document,
+            preview_document,
             choose_save_path,
             choose_library,
             list_library,

@@ -680,7 +680,7 @@ function apply() {
   max-height: none;
   margin: auto;
   padding: 18px 22px;
-  color: #dce2e8;
+  color: var(--text);
 }
 
 .driver-wizard[open] {
@@ -689,7 +689,7 @@ function apply() {
 }
 
 .driver-wizard::backdrop {
-  background: #06090dbb;
+  background: var(--dialog-backdrop);
   backdrop-filter: blur(5px);
 }
 .modal-heading {
@@ -717,7 +717,7 @@ function apply() {
 h3 {
   margin: 0;
   font-size: 15px;
-  color: #eef3f8;
+  color: var(--heading);
 }
 p {
   margin: 0;
@@ -735,7 +735,7 @@ p {
 label {
   display: grid;
   gap: 5px;
-  color: #c1cbd8;
+  color: var(--text-secondary);
   font-size: 12px;
 }
 .wizard-control-row {
@@ -775,7 +775,7 @@ input[type="number"] {
   white-space: nowrap;
 }
 .wizard-check small {
-  color: #a4b0bf;
+  color: var(--muted);
 }
 .wizard-elements {
   display: grid;
@@ -789,11 +789,11 @@ summary {
   font-size: 12px;
 }
 .wizard-warning {
-  border: 1px solid #8a6836;
-  background: #402e22;
+  border: 1px solid var(--warning-border);
+  background: var(--warning-background);
   border-radius: 6px;
   padding: 8px;
-  color: #ffdfab;
+  color: var(--warning-text);
 }
 .wizard-warning p + p {
   margin-top: 5px;
@@ -807,7 +807,7 @@ summary {
   padding: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #111823;
+  background: var(--inset);
 }
 .wizard-viewport {
   flex: 1;

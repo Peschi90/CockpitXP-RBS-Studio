@@ -122,14 +122,14 @@ async function install() {
   margin: auto;
   width: min(520px, calc(100vw - 48px));
   padding: 28px;
-  background: #1b222b;
-  color: #eef3f8;
-  border: 1px solid #414d5c;
+  background: var(--dialog);
+  color: var(--heading);
+  border: 1px solid var(--control-border);
   border-radius: 14px;
-  box-shadow: 0 30px 120px #0008;
+  box-shadow: 0 30px 120px var(--dialog-shadow);
 }
 .update-dialog::backdrop {
-  background: #06090dbb;
+  background: var(--dialog-backdrop);
   backdrop-filter: blur(5px);
 }
 h2 {
@@ -143,7 +143,7 @@ progress {
   display: block;
   width: 100%;
   margin-bottom: 8px;
-  accent-color: #b9e66b;
+  accent-color: var(--success-indicator);
 }
 .update-actions {
   display: flex;
